@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Тірі музей · Тәуелсіздікке 35 жыл</title>
+<meta name="description" content="«Тірі музей» — домбыра пішінді интерактивті 3D музей. Экспонаттар өз тарихын өздері айтып береді. Авторы: Адиетова Лунара Жанарбекқызы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<!-- ===== ТИТУЛ: билет кассасы ===== -->
+<section id="title">
+  <div class="t-veil"></div>
+  <header class="t-top">
+    <div class="brand"><span class="brand-mark" data-ico="dombyra"></span><span><b>Тірі музей</b><i>Тәуелсіздікке 35 жыл</i></span></div>
+    <div class="t-author">Жоба авторы: <b>Адиетова Лунара Жанарбекқызы</b></div>
+  </header>
+  <div class="t-main">
+    <div class="t-text">
+      <p class="eyebrow">1991 — 2026 · интерактивті 3D музей</p>
+      <h1>Тірі <em>музей</em></h1>
+      <p class="lead">Домбыра пішінді он қабатты музейге саяхат. Мұнда теңге, қара домбыра, төлқұжат пен Мемлекеттік Ту тілге келіп, өз тарихын өздері айтып береді.</p>
+      <ul class="feats">
+        <li><span data-ico="voice"></span>Сөйлейтін экспонаттар</li>
+        <li><span data-ico="lift"></span>10 қабат · 9 зал</li>
+        <li><span data-ico="book"></span>3D кітаптар</li>
+        <li><span data-ico="carpet"></span>Ұшатын кілем</li>
+        <li><span data-ico="game"></span>Ұлттық ойындар</li>
+        <li><span data-ico="vr"></span>VR және қол режимі</li>
+      </ul>
+    </div>
+    <form class="kassa" id="kassa" autocomplete="off">
+      <div class="kassa-head"><span data-ico="ticket"></span><div><b>Билет кассасы</b><i>Тіркеліп, музейге кіріңіз</i></div></div>
+      <div id="saved" class="saved" hidden></div>
+      <label>Аты-жөніңіз<input id="fName" maxlength="40" placeholder="Мысалы: Айсұлу Серікқызы" required></label>
+      <label>Сыныбыңыз<input id="fCls" maxlength="12" placeholder="Мысалы: 7 «А»"></label>
+      <div class="hero-pick">
+        <span class="lbl">Кейіпкерді таңдаңыз</span>
+        <div class="heroes">
+          <button type="button" class="hero on" data-hero="girl"><canvas width="160" height="200" id="pvGirl"></canvas><b>Қыз</b></button>
+          <button type="button" class="hero" data-hero="boy"><canvas width="160" height="200" id="pvBoy"></canvas><b>Ұл</b></button>
+        </div>
+      </div>
+      <button class="btn primary big" type="submit"><span data-ico="ticket"></span>Билет алып, кіру</button>
+      <p class="note">Деректер тек осы құрылғыда сақталады.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== ОЙЫН ІШІНДЕГІ ИНТЕРФЕЙС ===== -->
+<div id="hud" hidden>
+  <div class="hud-top">
+    <div class="place"><span class="brand-mark sm" data-ico="dombyra"></span><div><i id="plPart">Сырт</i><b id="plName">Музей алаңы</b></div></div>
+    <div class="tools">
+      <button class="tool" id="bTicket"><span data-ico="ticket"></span><span class="tl"><b id="tName">Келуші</b><i id="tScore">0 ұпай</i></span></button>
+      <button class="tool" id="bSound"><span data-ico="sound"></span><span class="tl">Дыбыс</span></button>
+      <button class="tool" id="bHelp"><span data-ico="help"></span><span class="tl">Көмек</span></button>
+      <button class="tool" id="bHome"><span data-ico="exit"></span><span class="tl">Шығу</span></button>
+    </div>
+  </div>
+
+  <nav id="lift" class="lift">
+    <button class="lift-head" id="liftToggle"><span data-ico="lift"></span><b>Лифт · қабаттар</b><span class="chev" data-ico="chev"></span></button>
+    <div class="lift-list" id="liftList"></div>
+  </nav>
+
+  <div id="sub" class="sub" hidden><span class="sub-ico" data-ico="voice"></span><p id="subTx"></p><button id="subX" aria-label="Жабу" data-ico="x"></button></div>
+  <button id="prompt" class="prompt" hidden><span class="key">E</span><span id="promptTx"></span></button>
+
+  <div class="modes">
+    <button class="mode" id="bCarpet"><span data-ico="carpet"></span><span>Кілем</span></button>
+    <button class="mode" id="bView"><span data-ico="eye"></span><span>Көзбен қарау</span></button>
+    <div class="updown" id="updown" hidden><button id="bUp" data-ico="up" aria-label="Жоғары"></button><button id="bDown" data-ico="down" aria-label="Төмен"></button></div>
+  </div>
+  <div id="joy" class="joy"><i></i></div>
+</div>
+
+<!-- экспонат карточкасы -->
+<aside id="card" class="card" hidden>
+  <button class="x" id="cardX" data-ico="x" aria-label="Жабу"></button>
+  <p class="tag" id="cTag"></p>
+  <h2 id="cTitle"></h2>
+  <div class="live" id="cLive"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span id="cLiveTx">Экспонат сөйлеп тұр…</span></div>
+  <div class="photos" id="cPhotos"></div>
+  <p class="tx" id="cText"></p>
+  <div class="row">
+    <button class="btn primary" id="cPlay"><span data-ico="voice"></span><span id="cPlayTx">Сөйлет</span></button>
+    <button class="btn" id="cQuizBtn"><span data-ico="quiz"></span>Сұраққа жауап бер</button>
+  </div>
+  <div class="quiz" id="cQuiz" hidden></div>
+</aside>
+
+<!-- лифт -->
+<div id="liftfx" class="liftfx" hidden><div class="ld l"></div><div class="ld r"></div><div class="lf-ind"><i id="lfPart"></i><b id="lfNum">0</b><span id="lfName"></span></div></div>
+
+<!-- терезелер -->
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<!-- ойын -->
+<div id="game" class="game" hidden>
+  <div class="g-top"><b id="gTitle"></b><span id="gProg"></span><button class="btn sm" id="gExit"><span data-ico="x"></span>Аяқтау</button></div>
+  <div class="g-q"><p id="gQ"></p><div class="g-opts" id="gOpts"></div></div>
+</div>
+
+<!-- кітап -->
+<div id="bookui" class="bookui" hidden>
+  <div class="b-top"><b id="bTitle"></b><span id="bPage"></span><button class="btn sm" id="bClose"><span data-ico="x"></span>Кітапты жабу</button></div>
+  <div class="b-cap"><h3 id="bHead"></h3><p id="bText"></p><p class="fact" id="bFact"></p></div>
+  <div class="b-nav"><button class="btn" id="bPrev"><span data-ico="prev"></span>Алдыңғы</button><button class="btn primary" id="bListen"><span data-ico="voice"></span>Тыңдау</button><button class="btn" id="bNext">Келесі<span data-ico="next"></span></button></div>
+</div>
+
+<!-- домбыра / қобыз -->
+<div id="music" class="music" hidden><div class="mu-box" id="muBox"></div></div>
+
+<!-- VR -->
+<div id="vrui" class="vrui" hidden>
+  <div class="v-top"><b>VR зертхана</b><span id="vProg"></span>
+    <button class="btn sm" id="vHands"><span data-ico="hand"></span><span id="vHandsTx">Қолды жасыру</span></button>
+    <button class="btn sm" id="vStereo"><span data-ico="vr"></span><span id="vStereoTx">Стерео</span></button>
+    <button class="btn sm" id="vExit"><span data-ico="x"></span>Шығу</button></div>
+  <div class="v-task" id="vTask"></div>
+  <div class="reticle" id="reticle"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" class="bg"/><circle cx="30" cy="30" r="24" class="fg" id="retFg"/><circle cx="30" cy="30" r="3.5" class="dot"/></svg></div>
+  <div class="v-ans" id="vAns" hidden></div>
+</div>
+
+<div id="toasts"></div>
+<div id="err"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="assets/models/models.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/narr.js"></script>
+<script src="js/core.js"></script>
+<script src="js/models.js"></script>
+<script src="js/models2.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/outside.js"></script>
+<script src="js/halls.js"></script>
+<script src="js/halls2.js"></script>
+<script src="js/games.js"></script>
+<script src="js/books.js"></script>
+<script src="js/vr.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
